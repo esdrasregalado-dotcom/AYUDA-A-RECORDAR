@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sapiens: El Sapito Enfocado (TDAH Helper)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Lilita One & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0fdf4; /* Soft Mint Green */
+            -webkit-tap-highlight-color: transparent; /* Remove mobile touch blue flash */
+        }
+        .font-title {
+            font-family: 'Lilita One', cursive;
+        }
+
+        /* Cute breathing animation for the frog */
+        @keyframes frog-breath {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03) translateY(-2px); }
+        }
+
+        /* Alert jump animation */
+        @keyframes frog-alert {
+            0%, 100% { transform: translateY(0) scale(1); }
+            30% { transform: translateY(-25px) scale(0.9, 1.1); }
+            50% { transform: translateY(0) scale(1.1, 0.9); }
+            70% { transform: translateY(-12px) scale(0.95, 1.05); }
+        }
+
+        /* Success celebration roll */
+        @keyframes frog-spin {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.2); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+
+        /* Custom glow pulsing for visual alarm */
+        @keyframes border-glow {
+            0%, 100% { box-shadow: inset 0 0 0 0px rgba(74, 222, 128, 0); }
+            50% { box-shadow: inset 0 0 40px 15px rgba(34, 197, 94, 0.5); }
+        }
+
+        @keyframes bg-alert-flash {
+            0%, 100% { background-color: rgba(240, 253, 244, 1); }
+            50% { background-color: rgba(220, 252, 231, 1); }
+        }
+
+        .animate-frog-idle {
+            animation: frog-breath 4s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+
+        .animate-frog-alert {
+            animation: frog-alert 1.2s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+
+        .animate-frog-spin {
+            animation: frog-spin 0.8s ease-out;
+            transform-origin: center center;
+        }
+
+        .visual-alarm-active {
+            animation: border-glow 1.5s infinite, bg-alert-flash 1.5s infinite;
+        }
+
+        /* Custom scrollbar for logs */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen transition-colors duration-500 overflow-x-hidden pb-safe">
+
+    <header class="bg-emerald-600 text-white shadow-md relative overflow-hidden">
+        <div class="absolute -right-10 -top-10 w-32 h-32 bg-emerald-500 rounded-full opacity-30"></div>
+        <div class="absolute -left-10 -bottom-10 w-24 h-24 bg-emerald-700 rounded-full opacity-40"></div>
+        
+        <div class="max-w-4xl mx-auto px-4 py-3 md:py-4 flex items-center justify-between relative z-10">
+            <div class="flex items-center space-x-3">
+                <div class="bg-white p-1.5 rounded-xl shadow-inner flex items-center justify-center">
+                    <!-- Mini Frog Logo SVG -->
+                    <svg class="w-6 h-6 md:w-8 md:h-8 text-emerald-600" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <ellipse cx="50" cy="55" rx="35" ry="30" fill="currentColor"/>
+                        <circle cx="35" cy="30" r="12" fill="currentColor"/>
+                        <circle cx="65" cy="30" r="12" fill="currentColor"/>
+                        <circle cx="35" cy="30" r="6" fill="white"/>
+                        <circle cx="65" cy="30" r="6" fill="white"/>
+                        <circle cx="35" cy="30" r="3" fill="black"/>
+                        <circle cx="65" cy="30" r="3" fill="black"/>
+                        <path d="M 35 65 Q 50 75 65 65" stroke="white" stroke-width="4" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-title tracking-wide leading-none">Sapiens</h1>
+                    <p class="text-[10px] md:text-xs text-emerald-100 font-medium">Tu Guardián de Enfoque TDAH</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-2">
+                <!-- Global Sound Controls for Tic-Tac (Great UX for ADHD customization) -->
+                <button id="ticking-toggle-btn" onclick="toggleTickingSound()" class="bg-emerald-700 hover:bg-emerald-800 transition-all px-3 py-1.5 rounded-xl text-white text-xs font-semibold flex items-center space-x-1.5 shadow focus:outline-none" title="Sonido Tic-Tac">
+                    <i id="ticking-icon" class="fa-solid fa-volume-xmark"></i>
+                    <span id="ticking-label" class="hidden sm:inline">Tic-Tac Apagado</span>
+                </button>
+                
+                <!-- Info / Help Button -->
+                <button onclick="toggleModal('info-modal')" class="bg-emerald-500 hover:bg-emerald-400 transition-all p-2 rounded-xl text-white shadow focus:outline-none" title="¿Cómo funciona?">
+                    <i class="fa-solid fa-circle-question text-lg"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-4xl w-full mx-auto p-3 md:p-6 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 relative">
+        
+        <!-- LEFT COLUMN: Configurator & Controls (Adapts smoothly to mobile screens) -->
+        <section id="config-panel" class="md:col-span-5 bg-white rounded-2xl p-4 md:p-6 shadow-md border border-emerald-100 flex flex-col justify-between transition-all duration-300">
+            <div>
+                <div class="flex items-center space-x-2 mb-3 border-b border-gray-100 pb-2">
+                    <span class="p-1.5 bg-emerald-100 text-emerald-700 rounded-lg text-sm"><i class="fa-solid fa-sliders"></i></span>
+                    <h2 class="text-base md:text-lg font-bold text-gray-800">1. Configura tu Enfoque</h2>
+                </div>
+
+                <!-- Step 1: Select or Create Task with Large Tap Targets -->
+                <div class="mb-4">
+                    <label class="block text-xs md:text-sm font-semibold text-gray-700 mb-2">¿Qué tarea vas a realizar ahora?</label>
+                    <div class="grid grid-cols-2 gap-2 mb-2">
+                        <button onclick="selectPresetTask('Trabajar', 'fa-laptop-code', '#3b82f6')" class="preset-btn border-2 border-gray-100 rounded-xl p-2.5 flex flex-col items-center justify-center hover:border-emerald-500 hover:bg-emerald-50/50 transition-all text-gray-700 active:scale-95">
+                            <i class="fa-solid fa-laptop-code text-lg mb-1 text-blue-500"></i>
+                            <span class="text-[11px] font-semibold">Trabajo / Estudio</span>
+                        </button>
+                        <button onclick="selectPresetTask('Cocinar', 'fa-utensils', '#f97316')" class="preset-btn border-2 border-gray-100 rounded-xl p-2.5 flex flex-col items-center justify-center hover:border-emerald-500 hover:bg-emerald-50/50 transition-all text-gray-700 active:scale-95">
+                            <i class="fa-solid fa-utensils text-lg mb-1 text-orange-500"></i>
+                            <span class="text-[11px] font-semibold">Cocinar</span>
+                        </button>
+                        <button onclick="selectPresetTask('Comprar', 'fa-cart-shopping', '#a855f7')" class="preset-btn border-2 border-gray-100 rounded-xl p-2.5 flex flex-col items-center justify-center hover:border-emerald-500 hover:bg-emerald-50/50 transition-all text-gray-700 active:scale-95">
+                            <i class="fa-solid fa-cart-shopping text-lg mb-1 text-purple-500"></i>
+                            <span class="text-[11px] font-semibold">Ir de Compras</span>
+                        </button>
+                        <button onclick="selectPresetTask('Platicar', 'fa-comments', '#ec4899')" class="preset-btn border-2 border-gray-100 rounded-xl p-2.5 flex flex-col items-center justify-center hover:border-emerald-500 hover:bg-emerald-50/50 transition-all text-gray-700 active:scale-95">
+                            <i class="fa-solid fa-comments text-lg mb-1 text-pink-500"></i>
+                            <span class="text-[11px] font-semibold">Platicar</span>
+                        </button>
+                        <button onclick="selectPresetTask('Llamar', 'fa-phone-volume', '#06b6d4')" class="preset-btn border-2 border-gray-100 rounded-xl p-2 flex flex-col items-center justify-center hover:border-emerald-500 hover:bg-emerald-50/50 transition-all text-gray-700 col-span-2 active:scale-95">
+                            <i class="fa-solid fa-phone-volume text-lg mb-1 text-cyan-500"></i>
+                            <span class="text-[11px] font-semibold">Hacer Llamada</span>
+                        </button>
+                    </div>
+
+                    <!-- Custom Task Input -->
+                    <div class="relative mt-2">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+                            <i class="fa-solid fa-pen-nib"></i>
+                        </span>
+                        <input id="custom-task-input" type="text" placeholder="O escribe otra tarea..." 
+                               class="w-full pl-9 pr-3 py-2 rounded-xl border-2 border-gray-200 focus:border-emerald-500 focus:outline-none text-xs md:text-sm transition-all"
+                               oninput="onCustomTaskInput(this.value)">
+                    </div>
+                </div>
+
+                <!-- Step 2: Choose Interval -->
+                <div class="mb-4">
+                    <label class="block text-xs md:text-sm font-semibold text-gray-700 mb-1.5">⏰ Alerta visual cada:</label>
+                    <div class="grid grid-cols-4 gap-1.5 text-center">
+                        <button onclick="setIntervalTime(10)" class="interval-btn py-2 text-[11px] font-bold rounded-lg border-2 border-emerald-100 bg-white hover:bg-emerald-50 text-emerald-800 transition-all active:scale-95" id="btn-int-10">
+                            10s <br><span class="text-[8px] text-gray-400 font-normal">(Prueba)</span>
+                        </button>
+                        <button onclick="setIntervalTime(60)" class="interval-btn py-2 text-[11px] font-bold rounded-lg border-2 border-emerald-100 bg-white hover:bg-emerald-50 text-emerald-800 transition-all active:scale-95" id="btn-int-60">
+                            1m
+                        </button>
+                        <button onclick="setIntervalTime(120)" class="interval-btn py-2 text-[11px] font-bold rounded-lg border-2 border-emerald-100 bg-white hover:bg-emerald-50 text-emerald-800 transition-all active:scale-95" id="btn-int-120">
+                            2m
+                        </button>
+                        <button onclick="setIntervalTime(300)" class="interval-btn py-2 text-[11px] font-bold rounded-lg border-2 border-emerald-100 bg-white hover:bg-emerald-50 text-emerald-800 transition-all active:scale-95" id="btn-int-300">
+                            5m
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Start Action Button - Large Touch Target -->
+            <div class="mt-4">
+                <button id="start-btn" onclick="startFocusSession()" 
+                        class="w-full bg-emerald-600 hover:bg-emerald-500 active:scale-98 text-white font-title text-base md:text-lg tracking-wide py-3 md:py-4 px-6 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-play"></i>
+                    <span>¡EMPEZAR AHORA!</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN: Interactive Animated Frog (Fits perfectly on phone heights) -->
+        <section id="interactive-workspace" class="md:col-span-7 bg-white rounded-2xl p-4 md:p-6 shadow-md border border-emerald-100 flex flex-col justify-between items-center relative min-h-[360px] md:min-h-[450px]">
+            
+            <!-- Quick Info Ribbon -->
+            <div class="w-full flex justify-between items-center text-xs text-gray-500 mb-2">
+                <div class="flex items-center space-x-1.5">
+                    <span class="h-2.5 w-2.5 rounded-full bg-gray-300" id="status-dot"></span>
+                    <span id="session-status" class="font-medium text-[11px] md:text-xs">Esperando inicio...</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="bg-amber-100 text-amber-800 text-[10px] md:text-xs px-2.5 py-1 rounded-full font-semibold">
+                        🏆 Racha: <span id="streak-counter">0</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- The Speech Bubble (Designed compactly for mobile) -->
+            <div class="relative w-full max-w-sm mb-2 transition-all duration-300 opacity-100 scale-100" id="speech-bubble-container">
+                <div class="bg-emerald-50 border border-emerald-200 text-emerald-900 px-4 py-3 rounded-xl text-center shadow-sm relative">
+                    <p id="sapito-speech" class="text-xs md:text-sm font-semibold leading-snug">
+                        ¡Hola! Soy Croaky 🐸. Escoge tu tarea y definamos el tiempo para ayudarte a mantener el rumbo táctil y visualmente.
+                    </p>
+                    <!-- Bubble triangle pointer -->
+                    <div class="absolute -bottom-2.5 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[10px] border-t-emerald-200"></div>
+                    <div class="absolute -bottom-[8px] left-1/2 -translate-x-1/2 w-0 h-0 border-l-[9px] border-l-transparent border-r-[9px] border-r-transparent border-t-[9px] border-t-emerald-50"></div>
+                </div>
+            </div>
+
+            <!-- Frog Container with Responsive Canvas/SVG -->
+            <div class="relative flex items-center justify-center w-full my-1.5 md:my-3">
+                <!-- Outer halo glow behind frog -->
+                <div id="frog-glow" class="absolute w-36 h-36 md:w-48 md:h-48 bg-emerald-200/40 rounded-full blur-xl transition-all duration-700 opacity-40 scale-100"></div>
+
+                <!-- MAIN ANIMATED FROG SVG -->
+                <div id="frog-wrapper" class="w-36 h-36 md:w-48 md:h-48 animate-frog-idle transition-all duration-500 relative z-10 cursor-pointer" onclick="onFrogClick()">
+                    <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                        <!-- Shadow on the floor -->
+                        <ellipse cx="100" cy="180" rx="60" ry="12" fill="#e2e8f0"/>
+
+                        <!-- Frog Back Legs -->
+                        <ellipse cx="45" cy="155" rx="20" ry="25" fill="#22c55e" transform="rotate(-30 45 155)" stroke="#166534" stroke-width="4"/>
+                        <ellipse cx="155" cy="155" rx="20" ry="25" fill="#22c55e" transform="rotate(30 155 155)" stroke="#166534" stroke-width="4"/>
+                        <ellipse cx="40" cy="170" rx="15" ry="8" fill="#15803d" stroke="#166534" stroke-width="3"/>
+                        <ellipse cx="160" cy="170" rx="15" ry="8" fill="#15803d" stroke="#166534" stroke-width="3"/>
+
+                        <!-- Frog Body -->
+                        <ellipse cx="100" cy="120" rx="55" ry="50" fill="#4ade80" stroke="#15803d" stroke-width="5"/>
+                        <!-- Soft belly spot -->
+                        <ellipse cx="100" cy="130" rx="35" ry="32" fill="#bbf7d0"/>
+
+                        <!-- Frog Front Hands/Arms -->
+                        <g id="arm-left">
+                            <path d="M 60 120 C 40 140, 45 155, 60 160" stroke="#15803d" stroke-width="7" stroke-linecap="round" fill="none"/>
+                            <circle cx="60" cy="160" r="6" fill="#15803d"/>
+                        </g>
+                        <g id="arm-right">
+                            <path d="M 140 120 C 160 140, 155 155, 140 160" stroke="#15803d" stroke-width="7" stroke-linecap="round" fill="none"/>
+                            <circle cx="140" cy="160" r="6" fill="#15803d"/>
+                        </g>
+
+                        <!-- Big ADHD Frog Eyes -->
+                        <!-- Left Eye outer -->
+                        <circle cx="65" cy="70" r="22" fill="#4ade80" stroke="#15803d" stroke-width="5"/>
+                        <circle cx="65" cy="70" r="16" fill="white"/>
+                        <circle id="pupil-left" cx="65" cy="70" r="8" fill="black" class="transition-all duration-300"/>
+                        <circle cx="61" cy="66" r="3" fill="white"/> <!-- eye highlight -->
+
+                        <!-- Right Eye outer -->
+                        <circle cx="135" cy="70" r="22" fill="#4ade80" stroke="#15803d" stroke-width="5"/>
+                        <circle cx="135" cy="70" r="16" fill="white"/>
+                        <circle id="pupil-right" cx="135" cy="70" r="8" fill="black" class="transition-all duration-300"/>
+                        <circle cx="131" cy="66" r="3" fill="white"/> <!-- eye highlight -->
+
+                        <!-- Rosy cheeks -->
+                        <circle cx="50" cy="115" r="8" fill="#f472b6" opacity="0.6"/>
+                        <circle cx="150" cy="115" r="8" fill="#f472b6" opacity="0.6"/>
+
+                        <!-- Smile Expression (Dynamic mouth element) -->
+                        <path id="frog-mouth" d="M 80 115 Q 100 128 120 115" stroke="#15803d" stroke-width="5" stroke-linecap="round" fill="none" class="transition-all duration-300"/>
+
+                        <!-- Frog Crown/Hat (Easter egg) -->
+                        <g id="crown" class="hidden">
+                            <path d="M 85 45 L 92 32 L 100 42 L 108 32 L 115 45 Z" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+                            <circle cx="92" cy="31" r="2" fill="#ef4444"/>
+                            <circle cx="100" cy="41" r="2" fill="#3b82f6"/>
+                            <circle cx="108" cy="31" r="2" fill="#ef4444"/>
+                        </g>
+                    </svg>
+
+                    <!-- Bubble indicators or Floating items (indicating current task) -->
+                    <div id="task-badge-floating" class="absolute -top-1 -right-1 bg-white border-2 border-emerald-400 p-2 rounded-full shadow text-sm hidden animate-bounce">
+                        <i id="floating-task-icon" class="fa-solid fa-laptop text-emerald-600"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Task Visual Display (Shows during session, very compact) -->
+            <div id="active-task-display" class="hidden w-full text-center py-2.5 md:py-3 bg-emerald-50 rounded-xl border border-emerald-100 max-w-sm mb-3">
+                <span class="text-[9px] uppercase font-bold tracking-wider text-emerald-700">Estás haciendo:</span>
+                <div class="flex items-center justify-center space-x-1.5 mt-0.5">
+                    <span id="active-task-icon-container" class="text-sm md:text-base">
+                        <!-- Dynamic Icon -->
+                    </span>
+                    <span id="active-task-title" class="text-sm md:text-base font-bold text-gray-800">
+                        <!-- Dynamic Text -->
+                    </span>
+                </div>
+                
+                <!-- Mini Progress Bar till next alert -->
+                <div class="w-11/12 mx-auto bg-gray-200 h-2 rounded-full mt-2 overflow-hidden relative">
+                    <div id="alarm-progress-bar" class="bg-emerald-500 h-full w-0 transition-all duration-1000 ease-linear"></div>
+                </div>
+                <div class="text-right text-[9px] text-gray-400 pr-4 mt-1">Próxima Alerta en: <span id="time-left-alert">00:00</span></div>
+            </div>
+
+            <!-- Focus Controls with Large Mobile Press Targets -->
+            <div id="focus-controls" class="hidden w-full max-w-sm flex space-x-2">
+                <button onclick="pauseFocusSession()" id="pause-btn" class="flex-1 py-3 bg-amber-500 hover:bg-amber-400 text-white font-bold rounded-xl shadow transition-all flex items-center justify-center space-x-1.5 text-xs md:text-sm active:scale-95">
+                    <i class="fa-solid fa-pause"></i>
+                    <span>Pausar</span>
+                </button>
+                <button onclick="stopFocusSession()" class="flex-1 py-3 bg-rose-500 hover:bg-rose-400 text-white font-bold rounded-xl shadow transition-all flex items-center justify-center space-x-1.5 text-xs md:text-sm active:scale-95">
+                    <i class="fa-solid fa-square"></i>
+                    <span>Terminar</span>
+                </button>
+            </div>
+
+            <!-- Quick interaction area: Responding to alert -->
+            <div id="alarm-response-panel" class="hidden w-11/12 max-w-md bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 md:p-5 shadow-2xl flex flex-col items-center space-y-3 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20">
+                <div class="text-center">
+                    <div class="text-3xl animate-bounce mb-1">👀</div>
+                    <h3 class="text-base md:text-lg font-bold text-emerald-950 font-title">¿Sigue tu mente en la tarea?</h3>
+                    <p class="text-[10px] md:text-xs text-emerald-800 mt-0.5">Sapiens detecta que es hora de re-enfocar. ¡Responde con un toque rápido!</p>
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
+                    <button onclick="respondToAlert(true)" class="py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl shadow transition-all flex items-center justify-center space-x-1 text-xs md:text-sm active:scale-95">
+                        <i class="fa-solid fa-check"></i>
+                        <span>¡Sí, sigo enfocado!</span>
+                    </button>
+                    <button onclick="respondToAlert(false)" class="py-3 bg-rose-500 hover:bg-rose-400 text-white font-bold rounded-xl shadow transition-all flex items-center justify-center space-x-1 text-xs md:text-sm active:scale-95">
+                        <i class="fa-solid fa-compass"></i>
+                        <span>Me distraje / Cambio</span>
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Distraction Tracker & Log section below main -->
+    <section class="max-w-4xl w-full mx-auto px-3 pb-8">
+        <div class="bg-white rounded-2xl p-4 md:p-6 shadow-md border border-emerald-100">
+            <div class="flex items-center justify-between mb-3 pb-1.5 border-b border-gray-100">
+                <div class="flex items-center space-x-2">
+                    <span class="p-1.5 bg-purple-100 text-purple-700 rounded-lg text-sm"><i class="fa-solid fa-chart-line"></i></span>
+                    <h3 class="text-base font-bold text-gray-800">Historial de Rescate Mental</h3>
+                </div>
+                <button onclick="clearFocusLogs()" class="text-[11px] text-rose-500 hover:underline flex items-center space-x-1">
+                    <i class="fa-solid fa-trash-can"></i>
+                    <span>Borrar Registro</span>
+                </button>
+            </div>
+
+            <!-- ADHD Stat Cards (Responsive grid: 2 cols on mobile, 4 on tablet/desktop) -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3">
+                <div class="bg-emerald-50/50 p-2.5 md:p-3 rounded-xl text-center">
+                    <span class="text-lg md:text-xl font-title text-emerald-600" id="stat-focus-time">0s</span>
+                    <p class="text-[9px] text-gray-400 uppercase tracking-wider font-semibold mt-0.5">Tiempo de Enfoque</p>
+                </div>
+                <div class="bg-blue-50/50 p-2.5 md:p-3 rounded-xl text-center">
+                    <span class="text-lg md:text-xl font-title text-blue-600" id="stat-checkins">0</span>
+                    <p class="text-[9px] text-gray-400 uppercase tracking-wider font-semibold mt-0.5">Chequeos Totales</p>
+                </div>
+                <div class="bg-indigo-50/50 p-2.5 md:p-3 rounded-xl text-center">
+                    <span class="text-lg md:text-xl font-title text-indigo-600" id="stat-distractions">0</span>
+                    <p class="text-[9px] text-gray-400 uppercase tracking-wider font-semibold mt-0.5">Fugas Evitadas</p>
+                </div>
+                <div class="bg-amber-50/50 p-2.5 md:p-3 rounded-xl text-center">
+                    <span class="text-lg md:text-xl font-title text-amber-600" id="stat-efficiency">0%</span>
+                    <p class="text-[9px] text-gray-400 uppercase tracking-wider font-semibold mt-0.5">Tasa de Retención</p>
+                </div>
+            </div>
+
+            <!-- List of events -->
+            <div class="border border-gray-100 rounded-xl overflow-hidden">
+                <div class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-500 grid grid-cols-3">
+                    <div>Hora</div>
+                    <div>Tarea en Curso</div>
+                    <div class="text-right">Resultado del Chequeo</div>
+                </div>
+                <div id="log-entries" class="max-h-36 overflow-y-auto divide-y divide-gray-100 text-xs">
+                    <!-- Logs injection place -->
+                    <div id="no-logs-msg" class="text-center py-4 text-gray-400 text-[10px]">
+                        No hay registros aún en esta sesión. ¡Sapiens registrará aquí tus momentos de enfoque!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MODAL 1: HOW IT WORKS / INFORMATION -->
+    <div id="info-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/60 flex items-center justify-center p-3">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl relative m-4">
+            <button onclick="toggleModal('info-modal')" class="absolute top-3.5 right-3.5 text-gray-400 hover:text-gray-600 p-1.5 hover:bg-gray-100 rounded-full">
+                <i class="fa-solid fa-xmark text-base"></i>
+            </button>
+            
+            <div class="text-center mb-3">
+                <span class="inline-block p-2 bg-emerald-100 text-emerald-700 rounded-xl mb-1 text-xl">🐸</span>
+                <h3 class="text-lg font-title text-emerald-800">¿Cómo ayuda Sapiens al TDAH?</h3>
+            </div>
+
+            <div class="space-y-3 text-gray-600 text-xs leading-relaxed">
+                <p>Las personas con <strong>TDAH</strong> sufren de <strong>pérdida del contexto operativo</strong>: se distraen fácilmente a mitad de una tarea o entran en hiperfoco sin percatarse del tiempo.</p>
+                
+                <div class="space-y-2">
+                    <div class="flex items-start space-x-2">
+                        <span class="text-emerald-500 mt-0.5"><i class="fa-solid fa-circle-check"></i></span>
+                        <p><strong>Compañero Visual Permanente:</strong> Sapiens se mueve suavemente y carga visualmente un símbolo de tu tarea, anclándote al presente.</p>
+                    </div>
+                    <div class="flex items-start space-x-2">
+                        <span class="text-emerald-500 mt-0.5"><i class="fa-solid fa-circle-check"></i></span>
+                        <p><strong>Alarma Visual + Tic-Tac Opcional:</strong> Cada intervalo transcurrido, la pantalla emitirá una pulsación visual suave. La opción de <strong>Tic-Tac</strong> genera un anclaje auditivo rítmico que facilita la concentración pasiva.</p>
+                    </div>
+                    <div class="flex items-start space-x-2">
+                        <span class="text-emerald-500 mt-0.5"><i class="fa-solid fa-circle-check"></i></span>
+                        <p><strong>Interacción para Auto-Evaluación:</strong> Al responder "¡Sí, sigo!", entrenas a tu cerebro para monitorear tu atención de manera consciente.</p>
+                    </div>
+                </div>
+                
+                <p class="bg-amber-50 border border-amber-200 text-amber-800 p-2.5 rounded-xl mt-1.5">
+                    💡 <strong>Tip Móvil:</strong> Apoya tu teléfono en horizontal o vertical sobre tu escritorio o área de cocina con la pantalla encendida para aprovechar las alertas de re-enfoque pasivo.
+                </p>
+            </div>
+
+            <button onclick="toggleModal('info-modal')" class="w-full mt-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-title rounded-xl transition-all text-sm">
+                ¡ENTENDIDO, GRACIAS!
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-100 text-center py-3 text-[10px] text-gray-400 mt-auto border-t border-gray-200">
+        <p>Sapiens TDAH Helper — Diseñado para el enfoque continuo sin ansiedad.</p>
+    </footer>
+
+    <script>
+        // State variables
+        let selectedTask = '';
+        let selectedTaskIcon = 'fa-laptop-code';
+        let selectedTaskColor = '#3b82f6';
+        let intervalSeconds = 60; // default 1 min
+        let isSessionActive = false;
+        let isPaused = false;
+        
+        let timerId = null;
+        let progressIntervalId = null;
+        let timeRemainingForAlert = 0;
+        let elapsedTotalSeconds = 0;
+        let totalElapsedTimerId = null;
+
+        // Sound System Variables
+        let audioCtx = null;
+        let isTickingEnabled = false;
+
+        // Statistics
+        let streak = 0;
+        let totalCheckins = 0;
+        let totalDistractions = 0;
+        let activeTimeMinutes = 0;
+
+        // Soundless system reminders during check-ins
+        const sapitoReminders = [
+            "¡Cucu! ¿Sigue tu cabeza enfocada en {task}?",
+            "El tiempo vuela rápido 🕰️... ¿Sigues haciendo {task}?",
+            "¡Haz una pausa de 2 segundos! ¿Te mantienes en {task}?",
+            "¡Hola de nuevo! Reporte rápido: ¿Seguimos con {task}?",
+            "Evitemos el salto mental 🧠. ¿Tu cuerpo y mente siguen en {task}?",
+            "¡Hola! Aquí Croaky. ¿Sigues cocinando/trabajando/completando {task}?",
+            "¡Croc! Un recordatorio amigable para seguir en {task}."
+        ];
+
+        // Random idle messages from Sapito
+        const idleGreetings = [
+            "¡Hola! Soy Croaky, tu compañero. Elige una tarea y te recordaré en silencio qué debes hacer.",
+            "¿Sabías que el cerebro TDAH funciona genial con señales visuales? ¡Configúrame!",
+            "Escribe o selecciona tu tarea. Estaré saltando aquí contigo para que no te pierdas.",
+            "¡Hola! Deja la pestaña activa a un lado de tu monitor para mantener el foco."
+        ];
+
+        /* 
+           This plays a procedurally synthesized "Tic" (high, short decay) 
+           or "Tac" (low, short decay) sound. Using native Web Audio API means
+           zero latency and zero reliance on external assets/network failures.
+        */
+        function playClockSound(isTic) {
+            if (!isTickingEnabled) return;
+            
+            try {
+                // Initialize audio context on first play to comply with browser autoplay policies
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const osc = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                // Wooden analog clock sound setup
+                osc.type = 'sine';
+                
+                // Tic is slightly higher frequency, Tac is lower
+                const frequency = isTic ? 950 : 650;
+                osc.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+                
+                // Very brief click envelope
+                gainNode.gain.setValueAtTime(0.08, audioCtx.currentTime); // Low volume to avoid irritation
+                gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.05);
+                
+                osc.start(audioCtx.currentTime);
+                osc.stop(audioCtx.currentTime + 0.06);
+            } catch (err) {
+                console.error("Audio Synthesis Error: ", err);
+            }
+        }
+
+        /* Plays a beautiful and friendly synthesized alarm chime when time finishes */
+        function playAlarmSound() {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                // Helper to play a single pleasant note
+                const playNote = (delay, freq, duration, type = 'sine', volume = 0.15) => {
+                    const osc = audioCtx.createOscillator();
+                    const gainNode = audioCtx.createGain();
+                    
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                    
+                    osc.connect(gainNode);
+                    gainNode.connect(audioCtx.destination);
+                    
+                    gainNode.gain.setValueAtTime(0, audioCtx.currentTime + delay);
+                    gainNode.gain.linearRampToValueAtTime(volume, audioCtx.currentTime + delay + 0.03);
+                    gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + delay + duration);
+                    
+                    osc.start(audioCtx.currentTime + delay);
+                    osc.stop(audioCtx.currentTime + delay + duration);
+                };
+
+                // Cute, attention-grabbing but gentle melody (arpeggio: C5 -> E5 -> G5 -> C6)
+                playNote(0, 523.25, 0.4, 'triangle', 0.15);      // C5
+                playNote(0.12, 659.25, 0.4, 'triangle', 0.15);   // E5
+                playNote(0.24, 783.99, 0.4, 'triangle', 0.15);   // G5
+                playNote(0.36, 1046.50, 0.6, 'sine', 0.18);      // C6
+                
+                // Plus a tiny "ribbit" synthesis underneath for the cute frog theme!
+                const croakOsc = audioCtx.createOscillator();
+                const croakGain = audioCtx.createGain();
+                croakOsc.type = 'sawtooth';
+                croakOsc.frequency.setValueAtTime(120, audioCtx.currentTime + 0.5);
+                // Pitch modulation for croak sound (downward sweep)
+                croakOsc.frequency.exponentialRampToValueAtTime(80, audioCtx.currentTime + 0.85);
+                
+                croakOsc.connect(croakGain);
+                croakGain.connect(audioCtx.destination);
+                
+                croakGain.gain.setValueAtTime(0, audioCtx.currentTime + 0.5);
+                croakGain.gain.linearRampToValueAtTime(0.04, audioCtx.currentTime + 0.55);
+                croakGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.85);
+                
+                croakOsc.start(audioCtx.currentTime + 0.5);
+                croakOsc.stop(audioCtx.currentTime + 0.85);
+            } catch (err) {
+                console.error("Alarm Sound Synthesis Error: ", err);
+            }
+        }
+
+        // Toggle ticking sound state from UI
+        function toggleTickingSound() {
+            // Trigger web audio initialization
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            isTickingEnabled = !isTickingEnabled;
+            
+            const icon = document.getElementById('ticking-icon');
+            const label = document.getElementById('ticking-label');
+            const btn = document.getElementById('ticking-toggle-btn');
+
+            if (isTickingEnabled) {
+                icon.className = "fa-solid fa-volume-high text-amber-300 animate-pulse";
+                label.innerText = "Tic-Tac Activado";
+                btn.className = "bg-emerald-500 hover:bg-emerald-600 transition-all px-3 py-1.5 rounded-xl text-white text-xs font-semibold flex items-center space-x-1.5 shadow focus:outline-none";
+                // Play immediate demo sound
+                playClockSound(true);
+            } else {
+                icon.className = "fa-solid fa-volume-xmark";
+                label.innerText = "Tic-Tac Apagado";
+                btn.className = "bg-emerald-700 hover:bg-emerald-800 transition-all px-3 py-1.5 rounded-xl text-white text-xs font-semibold flex items-center space-x-1.5 shadow focus:outline-none";
+            }
+        }
+
+        // Handle Preset Task Selection
+        function selectPresetTask(taskName, iconClass, color) {
+            selectedTask = taskName;
+            selectedTaskIcon = iconClass;
+            selectedTaskColor = color;
+            
+            // Clear custom input field
+            document.getElementById('custom-task-input').value = '';
+
+            // Update UI selected states
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.classList.remove('border-emerald-500', 'bg-emerald-50/75', 'shadow-md');
+                btn.classList.add('border-gray-100');
+            });
+            
+            // Target selected button to highlight
+            const targetBtn = Array.from(document.querySelectorAll('.preset-btn')).find(btn => 
+                btn.innerText.includes(taskName) || (taskName === 'Llamar' && btn.innerText.includes('Llamada')) || (taskName === 'Trabajar' && btn.innerText.includes('Trabajo'))
+            );
+            
+            if (targetBtn) {
+                targetBtn.classList.add('border-emerald-500', 'bg-emerald-50/75', 'shadow-md');
+                targetBtn.classList.remove('border-gray-100');
+            }
+
+            // Update sapito speech
+            document.getElementById('sapito-speech').innerText = `¡Genial! Vas a dedicarte a: "${taskName}". Ahora escoge el intervalo de chequeo.`;
+            
+            // Try device vibration if supported
+            triggerHapticFeedback(15);
+            
+            // Highlight floating item briefly
+            updateFloatingTaskIcon();
+        }
+
+        // Custom Task Typing input
+        function onCustomTaskInput(val) {
+            if (val.trim().length > 0) {
+                selectedTask = val;
+                selectedTaskIcon = 'fa-pen-nib';
+                selectedTaskColor = '#10b981';
+
+                // Deselect presets
+                document.querySelectorAll('.preset-btn').forEach(btn => {
+                    btn.classList.remove('border-emerald-500', 'bg-emerald-50/75', 'shadow-md');
+                    btn.classList.add('border-gray-100');
+                });
+
+                document.getElementById('sapito-speech').innerText = `¡Tarea personalizada! Te recordaré constantemente hacer: "${val}".`;
+                updateFloatingTaskIcon();
+            }
+        }
+
+        // Handle Interval Time Selection
+        function setIntervalTime(seconds) {
+            intervalSeconds = seconds;
+            
+            document.querySelectorAll('.interval-btn').forEach(btn => {
+                btn.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-600');
+                btn.classList.add('bg-white', 'text-emerald-800', 'border-emerald-100');
+            });
+
+            const activeBtn = document.getElementById(`btn-int-${seconds}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-white', 'text-emerald-800', 'border-emerald-100');
+                activeBtn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600');
+            }
+            triggerHapticFeedback(15);
+        }
+
+        // Update Floating indicator icon on the frog
+        function updateFloatingTaskIcon() {
+            const badge = document.getElementById('task-badge-floating');
+            const icon = document.getElementById('floating-task-icon');
+            badge.classList.remove('hidden');
+            icon.className = `fa-solid ${selectedTaskIcon}`;
+            icon.style.color = selectedTaskColor;
+        }
+
+        // Start Focus Session
+        function startFocusSession() {
+            if (!selectedTask || selectedTask.trim() === '') {
+                showVisualAlertToast("Por favor, selecciona o escribe una tarea antes de iniciar.");
+                return;
+            }
+
+            // Ensure Web Audio context is activated on user gesture
+            if (isTickingEnabled && !audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+
+            isSessionActive = true;
+            isPaused = false;
+            timeRemainingForAlert = intervalSeconds;
+
+            // Interface swap animations
+            document.getElementById('config-panel').classList.add('opacity-50', 'pointer-events-none');
+            document.getElementById('start-btn').disabled = true;
+            document.getElementById('start-btn').classList.add('bg-gray-400');
+            
+            document.getElementById('active-task-display').classList.remove('hidden');
+            document.getElementById('focus-controls').classList.remove('hidden');
+            document.getElementById('status-dot').className = "h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse";
+            document.getElementById('session-status').innerText = "Enfoque Activo";
+
+            // Set up active task display cards
+            document.getElementById('active-task-title').innerText = selectedTask;
+            document.getElementById('active-task-icon-container').innerHTML = `<i class="fa-solid ${selectedTaskIcon}" style="color:${selectedTaskColor}"></i>`;
+            
+            // Give frog a Crown for starting!
+            document.getElementById('crown').classList.remove('hidden');
+
+            // Set up random starting encouraging phrase
+            document.getElementById('sapito-speech').innerHTML = `¡Comenzamos! No quites tu mente de: <strong class="text-emerald-800">${selectedTask}</strong>. Estaré aquí vigilando.`;
+
+            triggerHapticFeedback([40, 40, 40]);
+
+            // Start timers
+            startAlertTimer();
+            startTotalTimer();
+        }
+
+        // Timers Core Logic
+        function startAlertTimer() {
+            if (timerId) clearInterval(timerId);
+            if (progressIntervalId) clearInterval(progressIntervalId);
+
+            const progressBar = document.getElementById('alarm-progress-bar');
+            let initialTime = timeRemainingForAlert;
+
+            timerId = setInterval(() => {
+                if (isPaused) return;
+
+                // Play Tic-Tac ticking sound alternating seconds
+                // Even seconds: Tic, Odd seconds: Tac
+                const alternateSound = (timeRemainingForAlert % 2 === 0);
+                playClockSound(alternateSound);
+
+                timeRemainingForAlert--;
+                updateCountdownDisplay();
+
+                if (timeRemainingForAlert <= 0) {
+                    triggerVisualAlarm();
+                }
+            }, 1000);
+
+            // Frame tick for progressive progress bar
+            progressIntervalId = setInterval(() => {
+                if (isPaused) return;
+                let percent = ((initialTime - timeRemainingForAlert) / initialTime) * 100;
+                progressBar.style.width = `${percent}%`;
+            }, 100);
+
+            updateCountdownDisplay();
+        }
+
+        function updateCountdownDisplay() {
+            const minutes = Math.floor(timeRemainingForAlert / 60);
+            const seconds = timeRemainingForAlert % 60;
+            document.getElementById('time-left-alert').innerText = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Total Elapsed Focused Time
+        function startTotalTimer() {
+            if (totalElapsedTimerId) clearInterval(totalElapsedTimerId);
+            totalElapsedTimerId = setInterval(() => {
+                if (isPaused || !isSessionActive) return;
+                elapsedTotalSeconds++;
+                
+                // update stats card
+                activeTimeMinutes = Math.floor(elapsedTotalSeconds / 60);
+                const secondsRemainder = elapsedTotalSeconds % 60;
+                
+                if (activeTimeMinutes > 0) {
+                    document.getElementById('stat-focus-time').innerText = `${activeTimeMinutes}m ${secondsRemainder}s`;
+                } else {
+                    document.getElementById('stat-focus-time').innerText = `${elapsedTotalSeconds}s`;
+                }
+            }, 1000);
+        }
+
+        // Trigger Visual Alarms
+        function triggerVisualAlarm() {
+            clearInterval(timerId);
+            clearInterval(progressIntervalId);
+
+            // Play the friendly synthesized notification chime and croak
+            playAlarmSound();
+
+            // Screen glow/alert effect
+            document.body.classList.add('visual-alarm-active');
+            
+            // Make frog look alarmed/jumping
+            const frogWrapper = document.getElementById('frog-wrapper');
+            frogWrapper.className = "w-36 h-36 md:w-48 md:h-48 animate-frog-alert transition-all duration-500 relative z-10 cursor-pointer";
+            
+            // Open speech alert
+            const randomTemplate = sapitoReminders[Math.floor(Math.random() * sapitoReminders.length)];
+            const formattedAlert = randomTemplate.replace('{task}', `<strong class="text-rose-700 underline">${selectedTask}</strong>`);
+            document.getElementById('sapito-speech').innerHTML = formattedAlert;
+
+            // Shrink eyes/Make frog worried to draw focus
+            document.getElementById('pupil-left').setAttribute('r', '12'); // looks super open-eyed/shocked
+            document.getElementById('pupil-right').setAttribute('r', '12');
+            document.getElementById('frog-mouth').setAttribute('d', 'M 85 125 C 85 110, 115 110, 115 125'); // O-shape surprised mouth
+
+            triggerHapticFeedback([100, 50, 100]);
+
+            // Show confirmation overlay
+            document.getElementById('alarm-response-panel').classList.remove('hidden');
+            
+            // Block focus controls during alert check-in
+            document.getElementById('focus-controls').classList.add('opacity-30', 'pointer-events-none');
+        }
+
+        // Respond to Alarm check-in
+        function respondToAlert(stillFocused) {
+            // Dismiss Visual Alarm style
+            document.body.classList.remove('visual-alarm-active');
+            document.getElementById('alarm-response-panel').classList.add('hidden');
+            document.getElementById('focus-controls').classList.remove('opacity-30', 'pointer-events-none');
+
+            // Reset Frog Eyes & Mouth
+            document.getElementById('pupil-left').setAttribute('r', '8');
+            document.getElementById('pupil-right').setAttribute('r', '8');
+            document.getElementById('frog-mouth').setAttribute('d', 'M 80 115 Q 100 128 120 115'); // smile
+
+            totalCheckins++;
+            
+            const now = new Date();
+            const timeString = now.toTimeString().split(' ')[0].substring(0, 5);
+
+            if (stillFocused) {
+                // Celebration
+                streak++;
+                document.getElementById('streak-counter').innerText = streak;
+                
+                // Make frog celebrate
+                const frogWrapper = document.getElementById('frog-wrapper');
+                frogWrapper.className = "w-36 h-36 md:w-48 md:h-48 animate-frog-spin relative z-10 cursor-pointer";
+                
+                document.getElementById('sapito-speech').innerText = "¡Excelente! Me alegro que sigas ahí. ¡Eres increíble! Sigamos adelante.";
+                
+                // Add positive log
+                addLogEntry(timeString, selectedTask, "Sigue enfocado (Racha: " + streak + ")", "text-emerald-600 font-bold bg-emerald-50");
+                triggerHapticFeedback(50);
+
+                // Reset celebration class back to idle after animation finishes
+                setTimeout(() => {
+                    frogWrapper.className = "w-36 h-36 md:w-48 md:h-48 animate-frog-idle transition-all duration-500 relative z-10 cursor-pointer";
+                }, 800);
+
+            } else {
+                // User got distracted
+                streak = 0;
+                document.getElementById('streak-counter').innerText = streak;
+                totalDistractions++;
+                
+                document.getElementById('sapito-speech').innerText = "No pasa nada, es normal distraerse. ¡Volvamos con calma a nuestra tarea o configúrate una nueva!";
+                
+                // Add distraction log
+                addLogEntry(timeString, selectedTask, "Distracción reportada/Evitada", "text-amber-600 font-bold bg-amber-50");
+                triggerHapticFeedback([15, 100]);
+                
+                // Frog looks comforting
+                document.getElementById('frog-mouth').setAttribute('d', 'M 80 125 Q 100 115 120 125'); // comforting flat/sad mouth
+                setTimeout(() => {
+                    document.getElementById('frog-mouth').setAttribute('d', 'M 80 115 Q 100 128 120 115');
+                }, 4000);
+            }
+
+            updateStatsDisplay();
+
+            // Setup next alarm cycle
+            timeRemainingForAlert = intervalSeconds;
+            startAlertTimer();
+        }
+
+        // Pause/Resume Focus Session
+        function pauseFocusSession() {
+            const pauseBtn = document.getElementById('pause-btn');
+            if (!isPaused) {
+                isPaused = true;
+                pauseBtn.innerHTML = `<i class="fa-solid fa-play"></i><span>Reanudar</span>`;
+                pauseBtn.className = "flex-1 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl shadow transition-all flex items-center justify-center space-x-1.5 text-xs md:text-sm active:scale-95";
+                document.getElementById('status-dot').className = "h-2.5 w-2.5 rounded-full bg-amber-500";
+                document.getElementById('session-status').innerText = "Sesión Pausada";
+                document.getElementById('sapito-speech').innerText = "Estamos tomando un pequeño respiro. Haz tus estiramientos y vuelve cuando desees.";
+                triggerHapticFeedback(15);
+            } else {
+                isPaused = false;
+                pauseBtn.innerHTML = `<i class="fa-solid fa-pause"></i><span>Pausar</span>`;
+                pauseBtn.className = "flex-1 py-3 bg-amber-500 hover:bg-amber-400 text-white font-bold rounded-xl shadow transition-all flex items-center justify-center space-x-1.5 text-xs md:text-sm active:scale-95";
+                document.getElementById('status-dot').className = "h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse";
+                document.getElementById('session-status').innerText = "Enfoque Activo";
+                document.getElementById('sapito-speech').innerText = `¡De vuelta al ruedo! Continuemos con: ${selectedTask}.`;
+                triggerHapticFeedback(15);
+            }
+        }
+
+        // Stop/Finish focus session
+        function stopFocusSession() {
+            if (isSessionActive) {
+                isSessionActive = false;
+                clearInterval(timerId);
+                clearInterval(progressIntervalId);
+                clearInterval(totalElapsedTimerId);
+
+                // Reset UI to start view
+                document.getElementById('config-panel').classList.remove('opacity-50', 'pointer-events-none');
+                document.getElementById('start-btn').disabled = false;
+                document.getElementById('start-btn').classList.remove('bg-gray-400');
+                document.getElementById('start-btn').classList.add('bg-emerald-600');
+                
+                document.getElementById('active-task-display').classList.add('hidden');
+                document.getElementById('focus-controls').classList.add('hidden');
+                
+                document.getElementById('status-dot').className = "h-2.5 w-2.5 rounded-full bg-gray-300";
+                document.getElementById('session-status').innerText = "Sesión terminada";
+                
+                document.getElementById('sapito-speech').innerText = "¡Has completado tu sesión! Felicidades por hacer el esfuerzo de guiar tu atención. ¿Empezamos con otra?";
+                
+                // Remove crown
+                document.getElementById('crown').classList.add('hidden');
+                document.getElementById('task-badge-floating').classList.add('hidden');
+
+                // Reset counters
+                streak = 0;
+                document.getElementById('streak-counter').innerText = streak;
+                elapsedTotalSeconds = 0;
+                triggerHapticFeedback([30, 30]);
+            }
+        }
+
+        // Add record log
+        function addLogEntry(time, task, status, styleClasses) {
+            const container = document.getElementById('log-entries');
+            const noLogsMsg = document.getElementById('no-logs-msg');
+            
+            if (noLogsMsg) {
+                noLogsMsg.remove();
+            }
+
+            const row = document.createElement('div');
+            row.className = `px-3 py-2 grid grid-cols-3 gap-2 transition-all hover:bg-gray-50/50 ${styleClasses}`;
+            row.innerHTML = `
+                <div class="text-[10px] text-gray-500 font-medium">${time}</div>
+                <div class="font-semibold text-gray-800 text-[11px]">${task}</div>
+                <div class="text-right text-[10px]">${status}</div>
+            `;
+            container.prepend(row);
+        }
+
+        // Reset focusing log entirely
+        function clearFocusLogs() {
+            const container = document.getElementById('log-entries');
+            container.innerHTML = `
+                <div id="no-logs-msg" class="text-center py-4 text-gray-400 text-[10px]">
+                    No hay registros aún en esta sesión. ¡Sapiens registrará aquí tus momentos de enfoque!
+                </div>
+            `;
+            
+            totalCheckins = 0;
+            totalDistractions = 0;
+            elapsedTotalSeconds = 0;
+            activeTimeMinutes = 0;
+            updateStatsDisplay();
+            triggerHapticFeedback(15);
+        }
+
+        // Update statistics displays
+        function updateStatsDisplay() {
+            document.getElementById('stat-checkins').innerText = totalCheckins;
+            document.getElementById('stat-distractions').innerText = totalDistractions;
+            
+            // Calculate efficiency
+            let efficiency = 100;
+            if (totalCheckins > 0) {
+                efficiency = Math.round(((totalCheckins - totalDistractions) / totalCheckins) * 100);
+            }
+            document.getElementById('stat-efficiency').innerText = `${efficiency}%`;
+        }
+
+        // Little interactive action when clicking the frog directly
+        function onFrogClick() {
+            if (isSessionActive) {
+                // Celebrate manually when patted
+                const frogWrapper = document.getElementById('frog-wrapper');
+                frogWrapper.className = "w-36 h-36 md:w-48 md:h-48 animate-frog-spin relative z-10 cursor-pointer";
+                
+                const happyPhrases = [
+                    "¡Croc! ¡Gracias por el mimo! Sigue concentrado.",
+                    "¡Sí! Estoy aquí contigo, ¡tú puedes!",
+                    "¡Upa! Un saltito de energía para que sigas enfocado.",
+                    "¡Croak! El camino es largo pero avanzamos paso a paso."
+                ];
+                document.getElementById('sapito-speech').innerText = happyPhrases[Math.floor(Math.random() * happyPhrases.length)];
+                
+                // Play responsive tic-tac cue
+                playClockSound(true);
+                triggerHapticFeedback(15);
+
+                setTimeout(() => {
+                    frogWrapper.className = "w-36 h-36 md:w-48 md:h-48 animate-frog-idle transition-all duration-500 relative z-10 cursor-pointer";
+                }, 800);
+            } else {
+                // standard idle interaction
+                document.getElementById('sapito-speech').innerText = idleGreetings[Math.floor(Math.random() * idleGreetings.length)];
+                playClockSound(false);
+                triggerHapticFeedback(10);
+            }
+        }
+
+        // Generic Modal Utility
+        function toggleModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+            triggerHapticFeedback(10);
+        }
+
+        // Dynamic visual notification toast
+        function showVisualAlertToast(text) {
+            const toast = document.createElement('div');
+            toast.className = "fixed bottom-5 right-5 bg-amber-600 text-white font-semibold py-3 px-6 rounded-2xl shadow-2xl transition-all duration-300 transform translate-y-10 opacity-0 z-50 text-xs md:text-sm border-2 border-amber-400";
+            toast.innerText = text;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-y-10', 'opacity-0');
+            }, 100);
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // Mobile vibration haptic helper
+        function triggerHapticFeedback(pattern) {
+            if (navigator.vibrate) {
+                navigator.vibrate(pattern);
+            }
+        }
+
+        // Default setup on startup
+        window.onload = function() {
+            // Set 1 minute interval as default active state
+            setIntervalTime(60);
+        }
+    </script>
+</body>
+</html>
